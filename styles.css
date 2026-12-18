@@ -1,0 +1,258 @@
+/* tracker-remember-forever */
+
+/* Sidebar */
+.tvh-sidebar { padding: 8px; overflow-y: auto; }
+/* Empty state, shared by the sidebar and the code blocks. A class rather than an
+   inline style so themes can reach it. */
+.tvh-empty { color: var(--text-muted); font-size: 13px; }
+.tvh-row-stacked { margin-bottom: 8px; }
+.tvh-row-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+.tvh-spacer { flex: 1; }
+.tvh-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+/* The modal title is 18px, so its dot is scaled to match. */
+.tvh-dot-lg { width: 14px; height: 14px; }
+/* Settings tab. Nothing here restyles .setting-item: Obsidian draws those as
+   cards with their own padding, and overriding it puts the text on the card
+   edge — badly so on a phone, where the cards are the whole layout. */
+.tvh-settings textarea { width: 100%; }
+.tvh-order-name { display: flex; align-items: center; gap: 6px; }
+/* min-width: 0 so the name can shrink past its text and ellipsise like every
+   other setting name, rather than pushing the arrows off the row. */
+.tvh-order-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A <button> for keyboard and screen-reader support, reset to look like text.
+   height: auto matters — the theme sizes buttons and would stretch the row.
+   display: block matters just as much: the theme makes buttons flex containers
+   that centre their contents, which turns the text into a centred flex item —
+   text-align stops applying, short names sit indented, and a long one gets
+   clipped at both ends instead of ellipsised at the end. */
+.tvh-title { display: block; font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: none; border: none; box-shadow: none; height: auto; width: auto; padding: 0; margin: 0; text-align: left; color: var(--text-normal); font-family: inherit; cursor: pointer; }
+/* Themes paint <button> backgrounds with more specific selectors than a bare
+   class, which made habit names read as chips. */
+button.tvh-title,
+button.tvh-title:hover { background-color: transparent; }
+.tvh-title:hover { color: var(--text-accent); }
+/* Fixed columns, right-aligned: the badges have to sit at the same x down the
+   whole list, so they cannot be sized by their own content. Sized for the common
+   case rather than the worst one — a 3-digit streak or '12/30' spills leftwards
+   over the empty spacer instead of widening the column and dragging every other
+   row's badge off the line. */
+.tvh-streak-badge { font-size: 11px; color: var(--text-muted); white-space: nowrap; width: 22px; text-align: right; flex-shrink: 0; }
+.tvh-goal-text { font-size: 11px; color: var(--text-faint); white-space: nowrap; width: 24px; text-align: right; flex-shrink: 0; }
+
+/* Heatmap layout: 7 weekday rows, one column per week.
+   Cell and gap sizes are mirrored by HEATMAP_CELL/HEATMAP_GAP in HabitGrid.tsx,
+   which derives the number of weeks from the panel width. Keep them in sync. */
+/* padding on all four sides: overflow-x:auto makes the other axis auto too, so
+   without it today's outline (1px, offset 1px) is clipped top, bottom and right. */
+.tvh-heatmap { display: grid; grid-auto-flow: column; grid-template-rows: repeat(7, 10px); grid-auto-columns: 10px; gap: 2px; padding: 3px; overflow-x: auto; scrollbar-width: none; }
+.tvh-heatmap::-webkit-scrollbar { display: none; }
+.tvh-heatmap .tvh-cell { width: 10px; height: 10px; }
+
+/* Note context: columns share the available width instead of being 10px, so a
+   12-month grid fits any pane and follows a resize. aspect-ratio keeps the cells
+   square once their width is whatever 1fr resolved to. Nothing overflows, so
+   nothing needs clipping. */
+.tvh-heatmap-fluid { grid-template-rows: repeat(7, auto); grid-auto-columns: minmax(0, 1fr); overflow: visible; }
+.tvh-heatmap-fluid .tvh-cell { width: auto; height: auto; aspect-ratio: 1; }
+
+.tvh-cell { width: 13px; height: 13px; border-radius: 2px; cursor: pointer; background: var(--background-modifier-border); flex-shrink: 0; border: none; padding: 0; }
+.tvh-cell.grace { opacity: 0.35; }
+.tvh-cell.today { outline: 1px solid var(--text-accent); outline-offset: 1px; }
+.tvh-cell.blank { background: transparent; cursor: default; }
+.tvh-chart-btn { background: none; border: none; box-shadow: none; cursor: pointer; color: var(--text-faint); padding: 3px; height: auto; width: auto; border-radius: 4px; display: flex; align-items: center; flex-shrink: 0; opacity: 0.4; transition: opacity 100ms ease, color 100ms ease; }
+.tvh-chart-btn .svg-icon { width: 15px; height: 15px; }
+.tvh-row-stacked:hover .tvh-chart-btn, .tvh-chart-btn:focus-visible { opacity: 1; }
+.tvh-chart-btn:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+
+/* setIcon draws an inline <svg>, which sits on the text baseline and leaves
+   descender space below it: the icon then reads ~1.5px high inside a centred
+   button. display:block removes the baseline, so the box is the icon. */
+.tvh-icon { display: flex; }
+.tvh-icon .svg-icon { display: block; }
+
+/* Toolbar: layout switch + settings shortcut */
+/* Fixed row height on both children: leaving it to align-items left the cog
+   one pixel taller than the pill and its icon off-centre. */
+.tvh-toolbar { display: flex; align-items: stretch; gap: 6px; margin-bottom: 10px; height: 26px; }
+.tvh-settings-btn { background: none; border: none; box-shadow: none; cursor: pointer; color: var(--text-faint); padding: 0; height: 26px; width: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tvh-settings-btn .svg-icon { width: 15px; height: 15px; }
+.tvh-settings-btn:hover { color: var(--text-normal); background: var(--background-modifier-hover); }
+.tvh-segmented { display: flex; flex: 1; min-width: 0; gap: 2px; background: var(--background-modifier-border); border-radius: 6px; padding: 2px; box-sizing: border-box; }
+.tvh-segmented button { flex: 1; height: auto; padding: 3px 0; font-size: 11px; line-height: 1.4; border: none; box-shadow: none; border-radius: 4px; cursor: pointer; background: transparent; color: var(--text-muted); }
+.tvh-segmented button:hover { color: var(--text-normal); }
+.tvh-segmented button.active { background: var(--background-primary); color: var(--text-normal); font-weight: 500; }
+
+/* Month labels above a wide heatmap; each span covers that month's columns */
+.tvh-month-labels { display: grid; grid-auto-flow: column; grid-auto-columns: 10px; gap: 2px; margin-bottom: 3px; font-size: 9px; color: var(--text-faint); }
+.tvh-month-labels span { overflow: hidden; white-space: nowrap; }
+/* Matches .tvh-heatmap-fluid's columns, and its 3px padding, or the labels
+   drift out of line with the columns they name. */
+.tvh-month-labels-fluid { grid-auto-columns: minmax(0, 1fr); padding: 0 3px; }
+
+/* habits codeblocks */
+.tvh-block-habit { margin-bottom: 22px; }
+.tvh-block-stats { margin-top: 8px; }
+.tvh-block-title { font-size: 13px; font-weight: 600; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+
+/* Monthly bar chart. Percentage heights, so it resizes with its container
+   without measuring anything. Grid: a fixed y-axis gutter, then the plot. */
+/* padding-top leaves room for the top tick, which straddles the plot's top edge. */
+.tvh-bars { --tvh-plot-h: 180px; display: grid; grid-template-columns: 22px 1fr; column-gap: 4px; padding-top: 6px; }
+/* Exactly as tall as the plot, and start-aligned: stretched to the full grid row
+   it would also span the month-label strip and every tick would sit too low. */
+.tvh-bars-axis { position: relative; height: var(--tvh-plot-h); align-self: start; }
+/* bottom:(value/top)% puts the text's bottom edge on its gridline; the negative
+   margin drops it half a line so it straddles the line instead. */
+.tvh-bars-axis span { position: absolute; right: 0; margin-bottom: -0.5em; font-size: 11px; color: var(--text-muted); line-height: 1; }
+.tvh-bars-body { min-width: 0; }
+.tvh-bars-plot { position: relative; height: var(--tvh-plot-h); display: flex; align-items: flex-end; gap: 3px; }
+.tvh-bars-gridline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--background-modifier-border); pointer-events: none; }
+.tvh-bars-goal { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--text-accent); z-index: 1; }
+.tvh-bars-month { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; gap: 1px; }
+/* Full-height hover target, so a zero-count month still shows its tooltip. */
+.tvh-bars-slot { flex: 1; min-width: 0; height: 100%; display: flex; align-items: flex-end; justify-content: center; }
+/* Capped, or a single habit over few months draws bars the width of the column. */
+.tvh-bars-fill { width: 100%; max-width: 34px; border-radius: 2px 2px 0 0; min-height: 0; }
+.tvh-bars-labels { display: flex; gap: 3px; margin-top: 4px; }
+.tvh-bars-labels span { flex: 1; min-width: 0; text-align: center; font-size: 11px; color: var(--text-muted); overflow: hidden; white-space: nowrap; }
+.tvh-bars-legend { grid-column: 2; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; font-size: 11px; color: var(--text-muted); }
+.tvh-bars-legend span { display: flex; align-items: center; gap: 4px; }
+
+/* Calendar view */
+/* Months flow into as many 200px columns as the container fits (7 cells of 26px
+   plus six 3px gaps), so the modal shows three across instead of one tall strip,
+   and a narrow note still gets a single column. */
+.tvh-calendar { display: grid; grid-template-columns: repeat(auto-fit, 200px); justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+.tvh-calendar-month-label { font-size: 11px; font-weight: 600; color: var(--text-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.05em; }
+/* Fixed cell size, never aspect-ratio: the theme forces a height on <button>,
+   so padding cells (<div>) and day cells would size differently and blow the
+   row apart in any month that starts mid-week. */
+.tvh-cal-grid { display: grid; grid-template-columns: repeat(7, 26px); gap: 3px; justify-content: start; }
+.tvh-cal-weekday { width: 26px; font-size: 9px; text-align: center; color: var(--text-faint); padding: 2px 0; }
+.tvh-cal-cell { width: 26px; height: 26px; min-height: 0; box-sizing: border-box; border-radius: 3px; cursor: pointer; background: var(--background-modifier-border); border: none; box-shadow: none; padding: 0; }
+.tvh-cal-cell.done { /* color set inline */ }
+.tvh-cal-cell.grace { opacity: 0.35; }
+.tvh-cal-cell.today { outline: 2px solid var(--interactive-accent); outline-offset: 1px; }
+.tvh-cal-cell.empty { background: transparent; cursor: default; }
+.tvh-cal-cell.future { background: transparent; box-shadow: inset 0 0 0 1px var(--background-modifier-border); cursor: default; }
+
+/* Stats modal */
+/* Wide enough for three calendar months side by side, then capped by the viewport. */
+.tvh-stats-modal { width: 700px; max-width: 95vw; }
+.tvh-modal-content { padding: 0 4px; }
+.tvh-modal-habit-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.tvh-modal-habit-title .tvh-title { font-size: inherit; font-weight: inherit; max-width: none; }
+.tvh-modal-content .tvh-bars { margin-bottom: 16px; }
+
+/* Stat cards, shared by the modal and the codeblock views. auto-fit, not fixed
+   columns: in a full-width note a fixed 2 columns produced one 350px-tall card
+   per habit, which is a wall to scroll past. */
+.tvh-stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.tvh-stat-card { background: var(--background-secondary); border-radius: 8px; padding: 10px; }
+.tvh-stat-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+.tvh-stat-value { font-size: 22px; font-weight: 700; }
+.tvh-stat-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+/* StreakCard (codeblock streak view) */
+.tvh-streak-card { background: var(--background-secondary); border-radius: 8px; padding: 10px; margin-bottom: 6px; }
+.tvh-streak-card-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.tvh-streak-card .tvh-stat-card { padding: 8px; }
+.tvh-streak-card .tvh-stat-value { font-size: 18px; }
+
+/* Habit table: every habit against one shared day axis, in a single grid so
+   columns line up with the header without anything to keep in sync. */
+.tvh-table-scroller { overflow-x: auto; overflow-y: hidden; }
+.tvh-table {
+  --tvh-table-cell: 15px;
+  direction: ltr;
+  display: grid;
+  align-items: center;
+  gap: 2px;
+  /* Room for today's outline, which the scroller would otherwise clip. */
+  padding: 4px;
+  width: max-content;
+}
+.tvh-table-label { display: flex; align-items: center; gap: 4px; padding-right: 4px; }
+.tvh-table-label .tvh-title { min-width: 60px; max-width: 160px; }
+.tvh-table-day { font-size: 9px; color: var(--text-faint); text-align: center; line-height: 1.4; }
+.tvh-table-month {
+  font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden;
+}
+.tvh-table .tvh-cell { width: var(--tvh-table-cell); height: var(--tvh-table-cell); }
+/* The reveal-on-hover rule lists .tvh-row-stacked, which does not exist here, so
+   without this the stats button never leaves 0.4 opacity. */
+.tvh-table-label:hover .tvh-chart-btn { opacity: 1; }
+
+/* The name column and the two header spacers pin to the left edge, so month
+   labels scroll underneath them rather than over. Background is
+   --background-primary, not the sidebar's --background-secondary: this renders
+   on note canvas. */
+/* align-self: stretch because align-items: center on .tvh-table sizes each item
+   to its own content. The corners are empty divs, so that collapsed them to 0px
+   and their background masked nothing; the labels happen to be taller than a
+   cell today, but only stretch keeps that true if cells ever grow. */
+.tvh-table-label,
+.tvh-table-corner {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  align-self: stretch;
+  background: var(--background-primary);
+}
+
+/* Trailing column, pinned to the far edge the way the name column is pinned to
+   the near one, so the stats button sits on the same side in every view. */
+.tvh-table-tail {
+  position: sticky;
+  right: 0;
+  z-index: 2;
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding-left: 6px;
+  background: var(--background-primary);
+}
+
+/* The sidebar draws on --background-secondary, and its panel is narrow: smaller
+   cells and no scrollbar eating a row of height. */
+.tvh-sidebar .tvh-table-label,
+.tvh-sidebar .tvh-table-corner,
+.tvh-sidebar .tvh-table-tail { background: var(--background-secondary); }
+.tvh-sidebar .tvh-table { --tvh-table-cell: 13px; }
+.tvh-sidebar .tvh-table-scroller { scrollbar-width: none; }
+.tvh-sidebar .tvh-table-scroller::-webkit-scrollbar { display: none; }
+
+/* The label track is one shared column, so an `auto` width is the widest name
+   plus the widest goal, taken off every habit's cells at once. Left uncapped it
+   swallowed a 233px panel whole and the boxes vanished before the panel did.
+   Capped against the panel, a drag narrows the name and the cells stay. */
+.tvh-sidebar { container-type: inline-size; }
+.tvh-sidebar .tvh-table { --tvh-table-label-col: clamp(74px, 42cqw, 150px); }
+.tvh-sidebar .tvh-table-label { overflow: hidden; }
+.tvh-sidebar .tvh-table-label .tvh-title { min-width: 0; max-width: none; }
+/* The reserved badge columns cost ~56px of a label track that is only 42% of the
+   panel. Below this the name would be down to a few characters, so alignment is
+   the thing to give up first: the badges go back to hugging their content, ragged
+   but readable, and an empty one stops holding a slot at all. */
+@container (max-width: 320px) {
+  .tvh-table-label .tvh-streak-badge,
+  .tvh-table-label .tvh-goal-text { width: auto; }
+  .tvh-table-label .tvh-streak-badge:empty,
+  .tvh-table-label .tvh-goal-text:empty { display: none; }
+}
+/* Past this point the name is down to a couple of characters, and a habit you
+   cannot identify is worth less than the streak and goal riding beside it. Both
+   stay in the stats modal, and the heatmap layout still has room for them. */
+@container (max-width: 220px) {
+  .tvh-table-label .tvh-streak-badge,
+  .tvh-table-label .tvh-goal-text { display: none; }
+}
+
+/* Weekends carry the week rhythm now that there are no weekday letters. */
+.tvh-table-day.weekend { color: var(--text-muted); font-weight: 600; }
+/* Not --background-modifier-border: that is already .tvh-cell's own background,
+   so shading with it would be a no-op. */
+.tvh-cell.weekend:not(.done):not(.grace) { background: var(--background-modifier-border-hover); }
+/* Consecutive completions weld into one bar: drop the radius on the joined side. */
+.tvh-cell.run-l { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.tvh-cell.run-r { border-top-right-radius: 0; border-bottom-right-radius: 0; }

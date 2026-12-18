@@ -1,0 +1,9 @@
+{
+  "id": "tracker-remember-forever",
+  "name": "Tracker (RememberForever)",
+  "version": "1.0.0",
+  "minAppVersion": "1.5.0",
+  "description": "Habit tracking with sidebar click-to-mark grid, calendar heatmap, bar charts, and streak stats.",
+  "author": "jjffjjff",
+  "isDesktopOnly": false
+}
