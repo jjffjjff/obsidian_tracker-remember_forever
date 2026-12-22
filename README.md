@@ -52,6 +52,8 @@ Compatible with existing `habit-tracker-21` files. No migration needed.
 
 ## Installation
 
+Runs on desktop and mobile.
+
 ### Manual
 
 1. Download `main.js`, `manifest.json` and `styles.css` from the [latest release](../../releases/latest).
@@ -115,9 +117,3 @@ npm test        # 54 unit tests
 Requires Node.js 18+. The build uses [esbuild](https://esbuild.github.io/) and bundles one runtime dependency, [preact](https://preactjs.com/) via `preact/compat`, aliased in `esbuild.config.mjs` and `tsconfig.json` so the source imports from `react`. Obsidian and CodeMirror packages are externalized, and code block YAML is parsed with Obsidian's own `parseYaml`. Charts are CSS rather than a charting library, so `main.js` is around 44KB.
 
 Tests cover the date and streak maths in `src/computations.ts`. Components are verified by hand in Obsidian, since Jest runs in a `node` environment and does not collect `.tsx`.
-
-## License
-
-[MIT](LICENSE).
-
-This plugin shares no code with `habit-tracker-21`, which is GPL-3.0. It reads the same frontmatter, and that is the whole of the relationship.
